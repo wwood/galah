@@ -58,7 +58,6 @@ lazy_static! {
 lazy_static! {
     static ref PROCESS_ANALYSE_COMMAND_DEFINITION: GalahAnalyserCommandDefinition = {
         GalahAnalyserCommandDefinition {
-            quality_method_argument: "quality-method".to_string(),
             rrna_method_argument: "rrna-method".to_string(),
             trna_method_argument: "trna-method".to_string(),
             output_mimag_summary_argument: "output-mimag-summary".to_string(),
@@ -225,13 +224,6 @@ pub fn add_process_subcommand(app: clap::Command) -> clap::Command {
                 .help("Method for tRNA analysis"),
         )
         .arg(
-            Arg::new(&*PROCESS_ANALYSE_COMMAND_DEFINITION.quality_method_argument)
-                .long("quality-method")
-                .value_parser(crate::QUALITY_METHODS)
-                .default_value(crate::DEFAULT_QUALITY_METHOD)
-                .help("Method for quality analysis"),
-        )
-        .arg(
             Arg::new(&*PROCESS_ANALYSE_COMMAND_DEFINITION.output_mimag_summary_argument)
                 .long("output-mimag-summary")
                 .value_name("SUMMARY")
@@ -364,7 +356,6 @@ pub fn process_full_help(program_basename: &str, program_version: &str) -> Manua
     );
 
     let analyse_def_for_manual = GalahAnalyserCommandDefinition {
-        quality_method_argument: "quality-method".to_string(),
         rrna_method_argument: "rrna-method".to_string(),
         trna_method_argument: "trna-method".to_string(),
         output_mimag_summary_argument: "output-mimag-summary".to_string(),

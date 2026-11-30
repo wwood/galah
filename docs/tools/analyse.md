@@ -204,11 +204,6 @@ Pre-computed merged EukCC TSV with fasta/completeness/contamination
 
 # QUALITY PARAMETERS
 
-**\--quality-method** *NAME*
-
-method for finding genome quality. \'`checkm2`\' for CheckM2.
-  [default: `checkm2`]
-
 **\--checkm2-db-path** *PATH*
 
 Path to CheckM2 database (required for CheckM2 quality method). If not

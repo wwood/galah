@@ -131,7 +131,6 @@ impl GalahAnalyser<'_> {
 }
 
 pub struct GalahAnalyserCommandDefinition {
-    pub quality_method_argument: String,
     pub rrna_method_argument: String,
     pub trna_method_argument: String,
     pub output_mimag_summary_argument: String,
@@ -155,7 +154,6 @@ pub struct GalahAnalyserCommandDefinition {
 lazy_static! {
     pub static ref ANALYSE_COMMAND_DEFINITION: GalahAnalyserCommandDefinition = {
         GalahAnalyserCommandDefinition {
-            quality_method_argument: "quality-method".to_string(),
             rrna_method_argument: "rrna-method".to_string(),
             trna_method_argument: "trna-method".to_string(),
             output_mimag_summary_argument: "output-mimag-summary".to_string(),
@@ -398,13 +396,6 @@ pub fn add_analyse_subcommand(app: clap::Command) -> clap::Command {
                 .help("Method for tRNA analysis"),
         )
         .arg(
-            Arg::new(&*ANALYSE_COMMAND_DEFINITION.quality_method_argument)
-                .long("quality-method")
-                .value_parser(crate::QUALITY_METHODS)
-                .default_value(crate::DEFAULT_QUALITY_METHOD)
-                .help("Method for quality analysis"),
-        )
-        .arg(
             Arg::new(&*ANALYSE_COMMAND_DEFINITION.checkm2_db_path_argument)
                 .long("checkm2-db-path")
                 .value_name("CHECKM2DB")
@@ -608,15 +599,6 @@ pub fn add_analyse_quality_parameters_to_section(
 ) -> Section {
     section
         .option(
-            Opt::new("NAME")
-                .long(&format!("--{}", definition.quality_method_argument))
-                .help(&format!(
-                    "method for finding genome quality. '{}' for CheckM2. {}",
-                    monospace_roff("checkm2"),
-                    default_roff(crate::DEFAULT_QUALITY_METHOD)
-                )),
-        )
-        .option(
             Opt::new("PATH")
                 .long(&format!("--{}", definition.checkm2_db_path_argument))
                 .help(
@@ -788,13 +770,7 @@ pub fn generate_galah_analyser<'a>(
             String::new()
         };
 
-    let quality_analyser = match m
-        .get_one::<String>(&command_definition.quality_method_argument)
-        .map(|s| s.as_str())
-    {
-        Some("checkm2") => QualityAnalyser::CheckM2(CheckM2Analyser::new(checkm2_db_path)),
-        _ => return Err("Invalid quality method specified".to_string()),
-    };
+    let quality_analyser = QualityAnalyser::CheckM2(CheckM2Analyser::new(checkm2_db_path));
 
     let rrna_analyser = match m
         .get_one::<String>(&command_definition.rrna_method_argument)
