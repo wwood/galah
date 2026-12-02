@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
 ### Removed
 - `--quality-method` from `analyse` and `process`, since CheckM2 was its only option. (Library API) `DEFAULT_QUALITY_METHOD` and `QUALITY_METHODS` constants and the `quality_method_argument` field of `GalahAnalyserCommandDefinition` are removed
 
