@@ -31,7 +31,7 @@ We benchmarked galah against [skDER](https://github.com/raufs/skDER) (greedy clu
 
 Only galah, gemsparcl and skDER completed the full range within 48 hours.
 At 50,000 genomes, galah was faster (0.6 min, 15-16 GB) than both skDER (1.3-1.8 min, 47-50 GB) and gemsparcl (0.9 min, 0.4-0.5 GB), while gemsparcl used substantially less memory than either.
-dRep became progressively slower and more memory-hungry (55-96 min and 10-14 GB at 10,000 genomes) and did not complete within 48 hours at 50,000 genomes, while pyani exhausted memory at 5,000 genomes and above.
+dRep became progressively slower and more memory-hungry (42-45 min and 10-13 GB at 10,000 genomes) and did not complete within 48 hours at 50,000 genomes, while pyani exhausted memory at 5,000 genomes and above.
 galah's low-memory mode did not pay off at this scale: at 50,000 genomes it had both higher peak memory (18-19 GB) than galah's default mode and a longer runtime (6.7-6.9 min), suggesting any benefit would only emerge at genome counts beyond those tested here.
 
 Note that galah's preclustering step (grouping genomes roughly by ANI before fine-grained comparison) was previously important for performance with the older FastANI backend, but is no longer necessary now that skani is the default comparison method — skani itself is fast enough that comparing all genome pairs directly is practical at these scales.
@@ -49,11 +49,11 @@ We benchmarked this by clustering 100 to 50,000 input genomes against all 346,23
 
 Only gemsparcl, galah in low-memory mode and galah in `--reference-genomes` mode completed the analysis; dRep exceeded the walltime limit, while skDER and galah's default mode exhausted available memory.
 galah's `--reference-genomes` mode was the fastest (11-13 min and 89-93 GB at 50,000 input genomes), but gemsparcl required the least memory (16 min and 1.3-4.8 GB at 50,000 input genomes).
-`--reference-genomes` mode was also substantially faster and required considerably less memory than galah's low-memory mode (372-408 min and 155 GB at 50,000 input genomes), because it greatly reduces the number of pairwise comparisons required.
+`--reference-genomes` mode was also substantially faster and required considerably less memory than galah's low-memory mode (161-167 min and 155-156 GB at 50,000 input genomes), because it greatly reduces the number of pairwise comparisons required.
 
 ## Consistency of cluster assignments
 
-Cluster counts were fairly stable across tools in both benchmarks, with the exception of pyani, which uses a different clustering method and reported more clusters on average than the other tools (3% more, normalised by the mean across tools):
+Cluster counts were fairly stable across tools in both benchmarks, with the exception of pyani, which uses a different clustering method and reported more clusters on average than the other tools (2% more, normalised by the mean across tools):
 
 ![Normalised cluster counts relative to the mean across tools](/benchmarking_clusters_summary_figure.png)
 
