@@ -2,7 +2,7 @@ use std::io::BufReader;
 
 use crate::ClusterDistanceFinder;
 
-use bird_tool_utils::command::finish_command_safely;
+use crate::subprocess::{finish_command_safely_with_drainer, StderrDrainer};
 
 pub struct FastaniClusterer {
     pub threshold: f32,
@@ -102,6 +102,7 @@ fn calculate_fastani_one_way(
     let mut process = cmd
         .spawn()
         .unwrap_or_else(|_| panic!("Failed to spawn {}", "fastANI"));
+    let stderr_drainer = StderrDrainer::start(&mut process, "FastANI");
     let stdout = process.stdout.as_mut().unwrap();
     let stdout_reader = BufReader::new(stdout);
 
@@ -145,8 +146,6 @@ fn calculate_fastani_one_way(
         "FastANI of {} against {} was {:?}",
         fasta1, fasta2, to_return
     );
-    finish_command_safely(process, "FastANI")
-        .wait()
-        .expect("Unexpected wait failure outside bird_tool_utils for FastANI");
+    finish_command_safely_with_drainer(process, stderr_drainer, "FastANI");
     to_return
 }

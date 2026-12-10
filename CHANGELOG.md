@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- galah could hang indefinitely while running skani (or FastANI) on large inputs, with both processes sleeping. The tool's STDERR was piped but only read after it exited, so once STDERR filled the pipe buffer the tool blocked writing while galah blocked reading its STDOUT. STDERR is now drained concurrently, logged at debug level, and its last 100 lines are reported if the tool fails ([#64](https://github.com/wwood/galah/issues/64))
+
 ## [0.8.0] - 2026-12-02
 
 ### Removed

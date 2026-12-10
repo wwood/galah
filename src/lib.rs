@@ -17,6 +17,7 @@ pub mod process;
 pub mod process_argument_parsing;
 pub mod skani;
 pub mod sorted_pair_genome_distance_cache;
+pub mod subprocess;
 pub mod trnascan;
 
 #[macro_use]

@@ -8,6 +8,7 @@ use crate::sorted_pair_genome_distance_cache::SortedPairGenomeDistanceCache;
 use crate::ClusterDistanceFinder;
 use crate::PreclusterDistanceFinder;
 
+use crate::subprocess::{finish_command_safely_with_drainer, StderrDrainer};
 use bird_tool_utils::command::finish_command_safely;
 use rayon::prelude::*;
 use tempfile;
@@ -270,6 +271,7 @@ fn precluster_skani(
     let mut process = cmd
         .spawn()
         .unwrap_or_else(|_| panic!("Failed to spawn {}", "skani"));
+    let stderr_drainer = StderrDrainer::start(&mut process, "skani");
     let stdout = process.stdout.as_mut().unwrap();
     let stdout_reader = BufReader::new(stdout);
 
@@ -325,9 +327,7 @@ fn precluster_skani(
             }
         }
     }
-    finish_command_safely(process, "skani")
-        .wait()
-        .expect("Unexpected wait failure outside bird_tool_utils for skani");
+    finish_command_safely_with_drainer(process, stderr_drainer, "skani");
     debug!("Found skani distances: {:#?}", distances);
     info!("Finished skani triangle.");
 
@@ -553,6 +553,7 @@ fn precluster_skani_contigs(
     let mut process = cmd
         .spawn()
         .unwrap_or_else(|_| panic!("Failed to spawn {}", "skani"));
+    let stderr_drainer = StderrDrainer::start(&mut process, "skani");
     let stdout = process.stdout.as_mut().unwrap();
     let stdout_reader = BufReader::new(stdout);
 
@@ -614,9 +615,7 @@ fn precluster_skani_contigs(
             }
         }
     }
-    finish_command_safely(process, "skani")
-        .wait()
-        .expect("Unexpected wait failure outside bird_tool_utils for skani");
+    finish_command_safely_with_drainer(process, stderr_drainer, "skani");
     debug!("Found skani distances: {:#?}", distances);
     info!("Finished skani triangle.");
 
@@ -893,6 +892,7 @@ pub fn calculate_skani(
     let mut process = cmd
         .spawn()
         .unwrap_or_else(|_| panic!("Failed to spawn {}", "skani"));
+    let stderr_drainer = StderrDrainer::start(&mut process, "skani");
     let stdout = process.stdout.as_mut().unwrap();
     let stdout_reader = BufReader::new(stdout);
 
@@ -926,9 +926,7 @@ pub fn calculate_skani(
     }
 
     debug!("skani of {} against {} was {:?}", fasta1, fasta2, to_return);
-    finish_command_safely(process, "skani")
-        .wait()
-        .expect("Unexpected wait failure outside bird_tool_utils for skani");
+    finish_command_safely_with_drainer(process, stderr_drainer, "skani");
     to_return
 }
 
