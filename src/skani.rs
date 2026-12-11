@@ -264,7 +264,7 @@ fn precluster_skani(
         .arg(tf.path().to_str().unwrap())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
-    debug!("Running skani command: {:?}", &cmd);
+    debug!("Running skani command: {:?}", cmd);
 
     // Parse the distances
     let mut process = cmd
@@ -394,7 +394,7 @@ fn precluster_skani_lowmem(
             .arg("-m")
             .arg(SMALL_GENOMES_SKETCH_MARKER_COMPRESSION_FACTOR);
     }
-    debug!("Running skani command: {:?}", &cmd_sketch);
+    debug!("Running skani command: {:?}", cmd_sketch);
 
     let mut process_sketch = cmd_sketch
         .spawn()
@@ -417,7 +417,7 @@ fn precluster_skani_lowmem(
         .arg(db_dir.path().join("galah-skani").to_str().unwrap())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    debug!("Running skani command: {:?}", &cmd);
+    debug!("Running skani command: {:?}", cmd);
 
     // Parse the distances
     // Ref_file Query_file ANI Align_fraction_ref Align_fraction_query Ref_name Query_name
@@ -547,7 +547,7 @@ fn precluster_skani_contigs(
         .arg(tf.path().to_str().unwrap())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
-    debug!("Running skani command: {:?}", &cmd);
+    debug!("Running skani command: {:?}", cmd);
 
     // Parse the distances
     let mut process = cmd
@@ -685,7 +685,7 @@ fn precluster_skani_with_references(
             .arg("-m")
             .arg(SMALL_GENOMES_SKETCH_MARKER_COMPRESSION_FACTOR);
     }
-    debug!("Running skani command: {:?}", &cmd_sketch);
+    debug!("Running skani command: {:?}", cmd_sketch);
 
     let mut process_sketch = cmd_sketch
         .spawn()
@@ -729,7 +729,7 @@ fn precluster_skani_with_references(
         .arg(ref_db.path().join("galah-skani").to_str().unwrap())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null());
-    debug!("Running skani command: {:?}", &cmd);
+    debug!("Running skani command: {:?}", cmd);
 
     // Parse the distances
     // Ref_file Query_file ANI Align_fraction_ref Align_fraction_query Ref_name Query_name
@@ -887,7 +887,7 @@ pub fn calculate_skani(
         .arg(sf2.path())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
-    debug!("Running skani command: {:?}", &cmd);
+    debug!("Running skani command: {:?}", cmd);
 
     // Parse the distances
     let mut process = cmd

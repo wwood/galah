@@ -313,12 +313,12 @@ pub fn add_dereplication_filtering_parameters_to_section(
         .option(Opt::new("PATH").long("--checkm-tab-table").help(&format!(
             "CheckM tab table (i.e. the output of {}). The information contained is used like {}.",
             monospace_roff("checkm .. --tab_table -f PATH .."),
-            &monospace_roff("--checkm2-quality-report")
+            monospace_roff("--checkm2-quality-report")
         )))
         .option(Opt::new("PATH").long("--genome-info").help(&format!(
             "dRep style genome info table for defining \
         quality. The information contained is used like {}.",
-            &monospace_roff("--checkm2-quality-report")
+            monospace_roff("--checkm2-quality-report")
         )))
         .option(Opt::new("FLOAT").long("--min-completeness").help(
             "Ignore genomes with less completeness than \
@@ -417,7 +417,7 @@ fn clustering_parameters_section(
             Opt::new("FLOAT")
                 .long(&format!("--{}", definition.dereplication_ani_argument))
                 .help(&format!("Overall ANI level to dereplicate at with the primary clusterer. {}",
-                    &default_roff(crate::DEFAULT_ANI))),
+                    default_roff(crate::DEFAULT_ANI))),
         )
         .option(
             Opt::new("FLOAT")
@@ -445,7 +445,7 @@ fn clustering_parameters_section(
                 .help(&format!(
                     "Length of fragment used in FastANI calculation \
                 (i.e. {}). {}",
-                &monospace_roff("--fragLen"),
+                monospace_roff("--fragLen"),
                     default_roff(crate::DEFAULT_FRAGMENT_LENGTH)
                 )),
         )
@@ -755,6 +755,7 @@ pub fn run_cluster_subcommand(
 
         // Get all contig names from the fasta files
         let mut contig_names2 = vec![];
+        let mut seen_contig_names = std::collections::HashSet::new();
         for genome_fasta_path in &genome_fasta_files {
             let mut reader = parse_fastx_file(genome_fasta_path)
                 .unwrap_or_else(|_| panic!("Failed to read contig names from file '{}' as there was a problem opening the file",
@@ -765,7 +766,7 @@ pub fn run_cluster_subcommand(
                     let raw = String::from_utf8_lossy(seq.id());
                     raw.split('\t').next().unwrap_or("").to_string()
                 };
-                if contig_names2.contains(&seq_id) {
+                if !seen_contig_names.insert(seq_id.clone()) {
                     panic!(
                         "Duplicate contig name found in file '{}': {}",
                         genome_fasta_path, seq_id
@@ -1295,7 +1296,7 @@ pub fn filter_genomes_through_checkm<'a>(
                                 - 5.*stats.num_contigs as f64/100.
                                 - 5.*stats.num_ambiguous_bases as f64/100000.;
                             debug!("For genome {} found quality score {}, from checkm {:?} and stats {:?}",
-                                fasta_file, score, &checkm_quality, &stats);
+                                fasta_file, score, checkm_quality, stats);
                             (fasta_file, score)
                         })
                         .collect();
@@ -1341,7 +1342,7 @@ pub fn filter_genomes_through_checkm<'a>(
                                 + checkm_quality.contamination as f64 * original_checkm1_quality.strain_heterogeneity as f64
                                 + 0.5*((stats.n50 as f64).log10());
                             debug!("For genome {} found quality score {}, from checkm {:?} and stats {:?}",
-                                fasta_file, score, &checkm_quality, &stats);
+                                fasta_file, score, checkm_quality, stats);
                             (fasta_file, score)
                         })
                         .collect();
