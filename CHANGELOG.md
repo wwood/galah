@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- `cluster --cluster-contigs` no longer takes quadratic time checking for duplicate contig names, which made it unusable with large numbers of contigs
+
 ## [0.8.0] - 2026-12-02
 
 ### Removed

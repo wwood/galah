@@ -763,6 +763,25 @@ mod tests {
     }
 
     #[test]
+    fn test_contig_cluster_duplicate_contig_names_should_error() {
+        Assert::main_binary()
+            .with_args(&[
+                "cluster",
+                "--genome-fasta-files",
+                "tests/data/contigs/contigs.fna",
+                "tests/data/contigs/contigs.fna",
+                "--cluster-contigs",
+                "--small-contigs",
+                "--output-cluster-definition",
+                "/dev/stdout",
+            ])
+            .fails()
+            .stderr()
+            .contains("Duplicate contig name found in file 'tests/data/contigs/contigs.fna'")
+            .unwrap();
+    }
+
+    #[test]
     fn test_contig_cluster_rep_bug_large() {
         Assert::main_binary()
             .with_args(&[

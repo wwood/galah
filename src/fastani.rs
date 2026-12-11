@@ -98,7 +98,7 @@ fn calculate_fastani_one_way(
         .arg(fasta2)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
-    debug!("Running fastANI command: {:?}", &cmd);
+    debug!("Running fastANI command: {:?}", cmd);
     let mut process = cmd
         .spawn()
         .unwrap_or_else(|_| panic!("Failed to spawn {}", "fastANI"));
