@@ -43,6 +43,19 @@ impl SortedPairGenomeDistanceCache {
         }
     }
 
+    pub fn len(&self) -> usize {
+        self.internal.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.internal.is_empty()
+    }
+
+    /// All stored (pair, ANI) entries, each pair as (lower index, higher index).
+    pub fn iter(&self) -> impl Iterator<Item = (&(usize, usize), &Option<f32>)> {
+        self.internal.iter()
+    }
+
     /// All stored genome pairs, each as (lower index, higher index).
     pub fn keys(&self) -> impl Iterator<Item = &(usize, usize)> {
         self.internal.keys()

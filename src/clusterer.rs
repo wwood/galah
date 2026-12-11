@@ -251,6 +251,14 @@ fn cluster_from_precomputed_distances<C: ClusterDistanceFinder + std::marker::Sy
         skip_clusterer = true;
     }
 
+    if skip_clusterer && !cluster_contigs {
+        return greedy_cluster_from_cache(
+            genomes.len(),
+            &preclusterer_cache,
+            clusterer.get_ani_threshold(),
+        );
+    }
+
     if cluster_contigs {
         info!("Clustering contigs using {} ..", preclusterer_name);
         skip_clusterer = true;
@@ -352,6 +360,67 @@ fn cluster_from_precomputed_distances<C: ClusterDistanceFinder + std::marker::Sy
             debug!("Finished proccessing pre-cluster {}", precluster_id);
         });
     all_clusters.into_inner().unwrap()
+}
+
+/// Fast path when the precluster ANIs are also the cluster ANIs. Equivalent to the
+/// per-precluster greedy + membership code below (preclusters are connected components of
+/// the cache graph, so greedy in global index order gives the same reps), but O(pairs)
+/// instead of O(n^2) per precluster with a global lock per (genome, rep) lookup.
+/// Reps: in index order, a genome is a rep unless a previous rep has ANI >= threshold to it.
+/// Members: each non-rep joins the rep with the highest cached ANI (ties: lowest rep index).
+fn greedy_cluster_from_cache(
+    num_genomes: usize,
+    cache: &SortedPairGenomeDistanceCache,
+    ani_threshold: f32,
+) -> Vec<Vec<usize>> {
+    info!(
+        "Building neighbour lists from {} cached ANI values ..",
+        cache.len()
+    );
+    let mut neighbours: Vec<Vec<(u32, f32)>> = vec![vec![]; num_genomes];
+    for ((a, b), ani) in cache.iter() {
+        if let Some(ani) = ani {
+            neighbours[*a].push((*b as u32, *ani));
+            neighbours[*b].push((*a as u32, *ani));
+        }
+    }
+    info!("Finding representative genomes and assigning all genomes to these ..");
+    // Index of each representative's cluster in `clusters`; None for non-representatives.
+    let mut rep_cluster: Vec<Option<usize>> = vec![None; num_genomes];
+    let mut clusters: Vec<Vec<usize>> = vec![];
+    for (i, genome_neighbours) in neighbours.iter().enumerate() {
+        let is_rep = !genome_neighbours.iter().any(|(j, ani)| {
+            (*j as usize) < i && rep_cluster[*j as usize].is_some() && *ani >= ani_threshold
+        });
+        if is_rep {
+            rep_cluster[i] = Some(clusters.len());
+            clusters.push(vec![i]);
+        }
+    }
+    for (i, genome_neighbours) in neighbours.iter().enumerate() {
+        if rep_cluster[i].is_some() {
+            continue;
+        }
+        // Highest ANI wins; ties go to the representative with the lowest index.
+        let mut best: Option<(usize, f32)> = None;
+        for (j, ani) in genome_neighbours.iter() {
+            let j = *j as usize;
+            if rep_cluster[j].is_none() {
+                continue;
+            }
+            let better = match best {
+                None => true,
+                Some((best_j, best_ani)) => *ani > best_ani || (*ani == best_ani && j < best_j),
+            };
+            if better {
+                best = Some((j, *ani));
+            }
+        }
+        let (rep, _) = best.expect("non-representative genome without a representative");
+        clusters[rep_cluster[rep].unwrap()].push(i);
+    }
+    info!("Found {} clusters", clusters.len());
+    clusters
 }
 
 // /// Choose representatives, greedily assigning based on the min_ani threshold.
@@ -1040,6 +1109,42 @@ mod tests {
         }
         clusters.sort_unstable();
         assert_eq!(vec![vec![0, 1], vec![2], vec![3]], clusters)
+    }
+
+    #[test]
+    fn test_greedy_cluster_from_cache() {
+        init();
+        // 0-1 97, 1-2 96 (0-2 not similar), 2-3 99, 3-4 95.5 (2-4 not similar),
+        // 5 ties between reps 0 and 2, 6 is closer to rep 2 than rep 0.
+        let mut cache = SortedPairGenomeDistanceCache::new();
+        cache.insert((0, 1), Some(97.0));
+        cache.insert((1, 2), Some(96.0));
+        cache.insert((2, 3), Some(99.0));
+        cache.insert((3, 4), Some(95.5));
+        cache.insert((0, 5), Some(96.0));
+        cache.insert((5, 2), Some(96.0));
+        cache.insert((0, 6), Some(96.0));
+        cache.insert((2, 6), Some(98.0));
+        let mut clusters = greedy_cluster_from_cache(8, &cache, 95.0);
+        clusters.sort();
+        assert_eq!(
+            vec![vec![0, 1, 5], vec![2, 3, 6], vec![4], vec![7]],
+            clusters
+        );
+    }
+
+    #[test]
+    fn test_greedy_cluster_from_cache_threshold_above_precluster() {
+        init();
+        // Cached ANI below the clustering threshold: 1 is its own rep, but 2 (similar to both
+        // reps 0 and 1 above the threshold) joins the higher-ANI rep.
+        let mut cache = SortedPairGenomeDistanceCache::new();
+        cache.insert((0, 1), Some(96.0));
+        cache.insert((0, 2), Some(97.5));
+        cache.insert((1, 2), Some(98.0));
+        let mut clusters = greedy_cluster_from_cache(3, &cache, 97.0);
+        clusters.sort();
+        assert_eq!(vec![vec![0], vec![1, 2]], clusters);
     }
 
     #[test]
