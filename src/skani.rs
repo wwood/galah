@@ -13,11 +13,26 @@ use rayon::prelude::*;
 use tempfile;
 
 // skani's `--small-genomes` flag (available on `dist`/`triangle`) is an alias for
-// `-c 30 -m 200 --faster-small`. `skani sketch`/`search` have no `--small-genomes`
-// flag, but `-c`/`-m` are sketch-time parameters that get baked into the sketch
-// database, so applying them when sketching reproduces equivalent results.
+// `-c 30 -m 200 --faster-small`. galah passes only `-c 30 -m 200`: `--faster-small`
+// stops skani comparing genomes with < 20 marker k-mers (< ~4 kb at `-m 200`) against
+// every other genome, so short genomes are only compared with genomes they share >= 2
+// markers with, and near-identical short genomes are often never compared.
+// `skani sketch`/`search` have no `--small-genomes` flag, but `-c`/`-m` are
+// sketch-time parameters that get baked into the sketch database, so applying them
+// when sketching reproduces equivalent results.
 const SMALL_GENOMES_SKETCH_COMPRESSION_FACTOR: &str = "30";
 const SMALL_GENOMES_SKETCH_MARKER_COMPRESSION_FACTOR: &str = "200";
+
+/// skani `dist`/`triangle` arguments for small genomes: `--small-genomes` without
+/// `--faster-small` (see above).
+fn small_genomes_args() -> [&'static str; 4] {
+    [
+        "-c",
+        SMALL_GENOMES_SKETCH_COMPRESSION_FACTOR,
+        "-m",
+        SMALL_GENOMES_SKETCH_MARKER_COMPRESSION_FACTOR,
+    ]
+}
 
 /// skani arguments applying the minimum aligned fraction (given as a fraction, 0-1).
 /// With `both` set, the threshold must be met by both genomes (`--both-min-af`);
@@ -257,7 +272,7 @@ fn precluster_skani(
         .args(min_af_args(min_aligned_threshold, both_min_af));
 
     if small_genomes {
-        cmd.arg("--small-genomes");
+        cmd.args(small_genomes_args());
     }
 
     cmd.arg("-l")
@@ -540,7 +555,7 @@ fn precluster_skani_contigs(
         .args(min_af_args(min_aligned_threshold, both_min_af));
 
     if small_genomes {
-        cmd.arg("--small-genomes");
+        cmd.args(small_genomes_args());
     }
 
     cmd.arg("-l")
@@ -878,7 +893,7 @@ pub fn calculate_skani(
         .args(min_af_args(min_aligned_threshold, both_min_af));
 
     if small_genomes {
-        cmd.arg("--small-genomes");
+        cmd.args(small_genomes_args());
     }
 
     cmd.arg("-q")
@@ -1073,6 +1088,41 @@ mod tests {
             true,
         );
         assert!(distances.contains_key(&(0, 1)));
+    }
+
+    #[test]
+    fn test_precluster_skani_small_genomes_short_near_identical() {
+        init();
+        // Two 1,485 bp genomes at 99.6% ANI. skani's --faster-small (part of skani's
+        // --small-genomes alias) skips this pair because each has < 20 marker k-mers.
+        let distances = precluster_skani(
+            &[
+                "tests/data/short_genomes/MG738082.1.fna",
+                "tests/data/short_genomes/MG738103.1.fna",
+            ],
+            95.0,
+            0.85,
+            false,
+            true,
+            1,
+            false,
+        );
+        assert!(distances.contains_key(&(0, 1)));
+        assert!(distances.get(&(0, 1)).unwrap().unwrap() > 99.0);
+    }
+
+    #[test]
+    fn test_calculate_skani_small_genomes_short_near_identical() {
+        init();
+        let ani = calculate_skani(
+            "tests/data/short_genomes/MG738082.1.fna",
+            "tests/data/short_genomes/MG738103.1.fna",
+            true,
+            0.85,
+            false,
+            false,
+        );
+        assert!(ani > 99.0, "ani was {ani}");
     }
 
     #[test]
