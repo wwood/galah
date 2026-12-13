@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- `--small-genomes` no longer misses comparisons between short genomes. It passed skani's `--small-genomes`, which also turns on `--faster-small`; that stops skani comparing genomes with < 20 marker k-mers (< ~4 kb) against every other genome, so near-identical short genomes were often left in separate clusters. galah now passes `-c 30 -m 200` without `--faster-small`
 - `cluster --cluster-contigs` no longer takes quadratic time checking for duplicate contig names, which made it unusable with large numbers of contigs
 
 ## [0.8.0] - 2026-12-02

@@ -654,6 +654,33 @@ mod tests {
     }
 
     #[test]
+    fn test_small_genomes_clusters_short_near_identical_genomes() {
+        // 1,485 bp genomes at 99.6% ANI: missed when skani's --faster-small is used.
+        Assert::main_binary()
+            .with_args(&[
+                "cluster",
+                "--genome-fasta-files",
+                "tests/data/short_genomes/MG738082.1.fna",
+                "tests/data/short_genomes/MG738103.1.fna",
+                "--small-genomes",
+                "--ani",
+                "95",
+                "--min-aligned-fraction",
+                "85",
+                "--precluster-ani",
+                "95",
+                "--output-cluster-definition",
+                "/dev/stdout",
+            ])
+            .succeeds()
+            .stdout()
+            .is("\
+                tests/data/short_genomes/MG738082.1.fna\ttests/data/short_genomes/MG738082.1.fna\n\
+                tests/data/short_genomes/MG738082.1.fna\ttests/data/short_genomes/MG738103.1.fna\n")
+            .unwrap();
+    }
+
+    #[test]
     fn test_contig_cluster() {
         Assert::main_binary()
             .with_args(&[
