@@ -131,7 +131,7 @@ checksum = "7ccd842327813009703c20cd8180fa7d767a5be7a992b4182be71dbd853738c4"
 dependencies = [
  "bird_tool_utils-man",
  "clap",
- "env_logger 0.11.12",
+ "env_logger 0.11.13",
  "log",
  "tempfile",
  "version-compare",
@@ -369,9 +369,9 @@ dependencies = [
 
 [[package]]
 name = "env_logger"
-version = "0.11.12"
+version = "0.11.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82bdfc6e01c305a3ea46ed815b06ac0b379d7c5eac588fa4464048d731c4dcdf"
+checksum = "75847ee931171ade8f5ed56a733d210d192a925283b9f32a7cff9d50cd82fe47"
 dependencies = [
  "anstream",
  "anstyle",
@@ -472,7 +472,7 @@ dependencies = [
  "concurrent-queue",
  "csv",
  "disjoint",
- "env_logger 0.11.12",
+ "env_logger 0.11.13",
  "finch",
  "flate2",
  "lazy_static",
