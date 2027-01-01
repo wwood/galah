@@ -125,9 +125,9 @@ dependencies = [
 
 [[package]]
 name = "bird_tool_utils"
-version = "0.5.2"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ccd842327813009703c20cd8180fa7d767a5be7a992b4182be71dbd853738c4"
+checksum = "690c340dfb56c23178f6d1d2bc9fe80f60613ee9dd38cae323ec14c2ab8230ed"
 dependencies = [
  "bird_tool_utils-man",
  "clap",
